@@ -1,10 +1,31 @@
 import { Link, useNavigate } from "react-router-dom";
-import { DiceSixIcon, MagnifyingGlass, List, ListHeart, Gear, ClockCounterClockwiseIcon  } from "@phosphor-icons/react";
+import {
+    DiceFiveIcon,
+    DiceFourIcon,
+    DiceOneIcon,
+    DiceSixIcon,
+    DiceThreeIcon,
+    DiceTwoIcon,
+    MagnifyingGlass,
+    List,
+    ListHeart,
+    Gear,
+    ClockCounterClockwiseIcon,
+} from "@phosphor-icons/react";
 import { useHeaderVisibility } from '../context/HeaderVisibilityContext';
 import { useState, useEffect } from "react";
 import useApiKey from '../hooks/useApiKey';
 import logoFull from '../assets/logo_full.png'; // Use relative path
 import logoSmall from '../assets/logo_small.png'; // Use relative path
+
+const diceIcons = [
+    DiceOneIcon,
+    DiceTwoIcon,
+    DiceThreeIcon,
+    DiceFourIcon,
+    DiceFiveIcon,
+    DiceSixIcon,
+];
 
 export default function Header() {
     const { isHeaderVisible } = useHeaderVisibility();
@@ -13,6 +34,8 @@ export default function Header() {
     const [isSmallScreen, setIsSmallScreen] = useState(window.matchMedia("(max-width: 950px)").matches);
     const [dropdownOpen, setDropdownOpen] = useState(false); // Add state
     const [isChoosingRandomTitle, setIsChoosingRandomTitle] = useState(false);
+    const [diceFace, setDiceFace] = useState(6);
+    const DiceIcon = diceIcons[diceFace - 1];
 
     useEffect(() => {
         const mediaQuery = window.matchMedia("(max-width: 950px)");
@@ -21,6 +44,16 @@ export default function Header() {
         mediaQuery.addEventListener("change", handleResize);
         return () => mediaQuery.removeEventListener("change", handleResize);
     }, []);
+
+    useEffect(() => {
+        if (!isChoosingRandomTitle) return;
+
+        const rollInterval = window.setInterval(() => {
+            setDiceFace(Math.floor(Math.random() * diceIcons.length) + 1);
+        }, 100);
+
+        return () => window.clearInterval(rollInterval);
+    }, [isChoosingRandomTitle]);
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -95,14 +128,14 @@ export default function Header() {
             </Link>
             <div className="header-right">
                 <button
-                    className="random-btn"
+                    className={`random-btn${isChoosingRandomTitle ? " rolling" : ""}`}
                     type="button"
                     onClick={handleRandomTitle}
                     disabled={isChoosingRandomTitle}
-                    aria-label="Go to a random movie or TV show"
+                    aria-label={isChoosingRandomTitle ? "Choosing a random movie or TV show" : "Go to a random movie or TV show"}
                     title="Random movie or TV show"
                 >
-                    <DiceSixIcon size={18} />
+                    <DiceIcon size={18} />
                 </button>
                 <form onSubmit={handleSubmit}>
                     <input 
